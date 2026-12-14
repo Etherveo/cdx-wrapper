@@ -39,7 +39,7 @@ Jika Codex sudah ada, lewati pemasangan itu. Pastikan `codex --version` dapat di
 ./cdx setup --manual
 ```
 
-Mode ini menyalin app dan launcher ke `~/.cdx`, menyiapkan folder/state, dan membuat config dari template jika belum ada. Default model `gpt-6.2-sol`, effort `medium`. Config yang sudah ada dipertahankan. Tidak ada pertanyaan model/effort, pemasangan Codex, migrasi, login, perubahan PATH, atau checklist doctor otomatis. Untuk mengganti model kemudian, jalankan `cdx --model sol` atau `cdx --model astra`; keduanya mengubah `model` dan `review_model` persisten di config.
+Mode ini menyalin app dan launcher ke `~/.cdx`, menyiapkan folder/state, dan membuat config dari template jika belum ada. Default model `gpt-6.2-sol`, effort `medium`. Config yang sudah ada dipertahankan. Tidak ada pertanyaan model/effort, pemasangan Codex, migrasi, login, perubahan PATH, atau checklist doctor otomatis. Untuk mengganti model kemudian, jalankan `cdx --model sol`, `cdx --model sol61`, atau `cdx --model astra`; ketiganya mengubah `model` dan `review_model` persisten di config.
 
 ### 3. Simpan key lewat prompt tersembunyi
 

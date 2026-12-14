@@ -19,6 +19,12 @@ test('--model persisten: alias, =form, tanpa argumen tidak membuka Codex', async
   r = await cli(['--model=sol'], env); assert.equal(r.code, 0, r.stderr);
   config = await fs.readFile(f.p.config, 'utf8');
   assert.match(config, /^model = "gpt-6\.2-sol"$/m); assert.match(config, /^review_model = "gpt-6\.2-sol"$/m);
+  assert.equal(parseArgs(['--model=sol61']).model, 'sol61');
+  r = await cli(['--model=sol61'], env); assert.equal(r.code, 0, r.stderr);
+  assert.match(r.stdout, /gpt-6\.1-sol/);
+  await assert.rejects(fs.access(capture));
+  config = await fs.readFile(f.p.config, 'utf8');
+  assert.match(config, /^model = "gpt-6\.1-sol"$/m); assert.match(config, /^review_model = "gpt-6\.1-sol"$/m);
 });
 test('--model dengan exec/history lanjut, gabung account dan effort', async t => {
   const f = await fixture(t); const capture = path.join(f.dir, 'capture.json');
@@ -34,7 +40,7 @@ test('--model dengan exec/history lanjut, gabung account dan effort', async t =>
 test('command pengelolaan, nilai invalid, dan akun hilang tidak mengubah config', async t => {
   const f = await fixture(t); const before = await fs.readFile(f.p.config, 'utf8');
   for (const args of [['--model', 'astra', 'doctor'], ['--model=astra', 'help'], ['--model', 'astra', 'setup'],
-    ['--model', 'astra', 'version'], ['--model', 'gpt-6.3-astra'], ['--model', 'astra', '--account=hilang', 'exec', 'x'],
+    ['--model', 'astra', 'version'], ['--model', 'gpt-6.3-astra'], ['--model', 'gpt-6.1-sol'], ['--model', 'sol62'], ['--model', 'astra', '--account=hilang', 'exec', 'x'],
     ['--account=hilang', '--model', 'astra', 'exec', 'x']]) {
     assert.equal((await cli(args, f.env)).code, 1, args.join(' '));
     assert.equal(await fs.readFile(f.p.config, 'utf8'), before);

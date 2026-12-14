@@ -3,7 +3,7 @@
 ## Belum dirilis
 
 - Repo diganti nama dari `cdx-warping` menjadi `cdx-wrapper`; asset v0.1.0 yang sudah terbit tetap bernama `cdx-warping-*`, workflow release berikutnya memakai `cdx-wrapper-*`.
-- `cdx --model sol|astra` mengubah `model` dan `review_model` persisten di config; default setup kini `gpt-6.2-sol`.
+- `cdx --model sol|sol61|astra` mengubah `model` dan `review_model` persisten di config; default setup kini `gpt-6.2-sol`.
 
 ## 0.1.0 — 2026-12-11
 

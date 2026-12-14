@@ -117,7 +117,7 @@ Jika config belum ada, setup akan membuatnya. Mode `setup --manual` hanya membua
 
 Doctor tidak menghubungi API Xingchi dan tidak memvalidasi nilai key, kuota/saldo, ketersediaan model, atau fitur Codex. Jika semua `[OK]` tetapi Codex gagal menghubungi API, periksa pesan Codex, koneksi internet, serta status key/kuota melalui layanan Xingchi. Masukkan ulang key hanya lewat `cdx login nama`; jangan kirim key untuk meminta bantuan.
 
-Jika model atau effort ditolak, coba `cdx --effort medium`. Nilai yang diterima wrapper adalah `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, tetapi dukungan bergantung pada versi Codex dan model Xingchi. cdx tidak menurunkan `max` atau mengganti model secara diam-diam; ganti model persisten hanya lewat `cdx --model sol` (`gpt-6.2-sol`) atau `cdx --model astra` (`gpt-6.3-astra`), dan sesi yang sedang jalan tidak berubah. Periksa config dengan `cdx config`; config lama hasil salinan mungkin belum memakai provider/model yang sesuai. Codex CLI diperbarui terpisah melalui npm, bukan oleh `cdx update`.
+Jika model atau effort ditolak, coba `cdx --effort medium`. Nilai yang diterima wrapper adalah `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, tetapi dukungan bergantung pada versi Codex dan model Xingchi. cdx tidak menurunkan `max` atau mengganti model secara diam-diam; ganti model persisten hanya lewat `cdx --model sol` (`gpt-6.2-sol`), `cdx --model sol61` (`gpt-6.1-sol`), atau `cdx --model astra` (`gpt-6.3-astra`), dan sesi yang sedang jalan tidak berubah. Periksa config dengan `cdx config`; config lama hasil salinan mungkin belum memakai provider/model yang sesuai. Codex CLI diperbarui terpisah melalui npm, bukan oleh `cdx update`.
 
 ## Riwayat kosong atau ingin bantuan Codex
 

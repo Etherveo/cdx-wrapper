@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import { exists, assertNoSymlink, atomicWrite } from './files.mjs';
 
-export const MODELS = { astra: 'gpt-6.3-astra', sol: 'gpt-6.2-sol' };
+export const MODELS = { astra: 'gpt-6.3-astra', sol: 'gpt-6.2-sol', sol61: 'gpt-6.1-sol' };
 export function checkModel(value) {
-  if (!Object.hasOwn(MODELS, value)) throw new Error('--model harus astra atau sol.');
+  if (!Object.hasOwn(MODELS, value)) throw new Error('--model harus astra, sol, atau sol61.');
   return value;
 }
 function splitLines(content) {

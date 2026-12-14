@@ -39,7 +39,7 @@ const HELP = `cdx 0.1.0 — Codex CLI khusus Xingchi
   cdx list | current         Lihat nama akun (tanpa key)
   cdx --account <nama>       Pilih akun hanya untuk proses ini
   cdx --effort <level>       minimal/low/medium/high/xhigh/max
-  cdx --model astra|sol      Ganti model+review_model persisten di config
+  cdx --model astra|sol|sol61  Ganti model+review_model persisten di config
   cdx history [opsi]         Lihat/lanjut riwayat (alias codex resume)
   cdx doctor                Periksa instalasi, tanpa perubahan
   cdx config [--open]        Lokasi config; buka dengan aplikasi OS
@@ -50,7 +50,8 @@ const HELP = `cdx 0.1.0 — Codex CLI khusus Xingchi
   cdx help | --help          Bantuan wrapper ini
 
 Flag wrapper hanya di depan, urutan bebas; bentuk = juga boleh.
---model astra=gpt-6.3-astra, sol=gpt-6.2-sol; tanpa argumen Codex hanya mengganti config.
+--model astra=gpt-6.3-astra, sol=gpt-6.2-sol, sol61=gpt-6.1-sol.
+Tanpa argumen Codex, --model hanya mengganti config.
 Argumen lain diteruskan. Contoh: cdx exec "cek bug ini".
 cdx history --all / --last; cdx resume juga tetap diteruskan.
 Bantuan asli Codex: cdx -- --help (atau codex --help).

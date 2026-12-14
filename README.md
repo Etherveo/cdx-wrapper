@@ -262,7 +262,7 @@ Pada instalasi baru, riwayat cdx kosong sampai kamu membuat sesi. Sesi Codex uta
 | `cdx current` | Tampilkan nama akun yang akan dipakai. |
 | `cdx --account kerja` | Buka Codex dengan akun `kerja` hanya untuk proses ini. |
 | `cdx --effort high` | Gunakan effort `high` hanya untuk proses ini. |
-| `cdx --model sol` / `cdx --model astra` | Ganti `model` dan `review_model` persisten di config ke `gpt-6.2-sol` / `gpt-6.3-astra`. |
+| `cdx --model sol` / `cdx --model sol61` / `cdx --model astra` | Ganti `model` dan `review_model` persisten di config ke `gpt-6.2-sol` / `gpt-6.1-sol` / `gpt-6.3-astra`. |
 | `cdx exec "Jelaskan struktur proyek ini"` | Teruskan tugas non-interaktif ke `codex exec`. |
 | `cdx doctor` | Periksa instalasi tanpa mengubah file; exit code 1 jika ada `[PERIKSA]`. |
 | `cdx config` | Lihat lokasi runtime, config, akun, home Codex cdx, dan binary Codex. |
@@ -280,7 +280,7 @@ cdx --account kerja --effort=high history --last
 
 Setelah argumen pertama yang bukan flag cdx, argumen berikutnya diteruskan ke Codex. Pemisah `--` menghentikan pengenalan command/flag wrapper. `--effort` ditujukan untuk menjalankan Codex, bukan command pengelolaan seperti `login` atau `doctor`. `--account` tidak dipakai dengan `setup`, `login`, `use`, `remove`, `update`, atau `uninstall`.
 
-`--model` berbeda dari `--effort`: ini bukan pilihan sementara atau ganti model di dalam Codex interaktif, melainkan menulis ulang `model` dan `review_model` top-level di `.cdx/home/config.toml`. `sol` berarti `gpt-6.2-sol`, `astra` berarti `gpt-6.3-astra`; nilai lain ditolak.
+`--model` berbeda dari `--effort`: ini bukan pilihan sementara atau ganti model di dalam Codex interaktif, melainkan menulis ulang `model` dan `review_model` top-level di `.cdx/home/config.toml`. `sol` berarti `gpt-6.2-sol`, `sol61` berarti `gpt-6.1-sol`, `astra` berarti `gpt-6.3-astra`; nilai lain ditolak.
 
 ```sh
 cdx --model sol
