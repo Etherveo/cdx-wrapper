@@ -9,7 +9,7 @@ import { doctor } from './doctor.mjs';
 
 export const EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
 export function checkEffort(value) { if (!EFFORTS.includes(value)) throw new Error('Effort harus minimal, low, medium, high, xhigh, atau max.'); return value; }
-export function renderConfig(template, model = 'gpt-6.1-sol', effort = 'medium') {
+export function renderConfig(template, model = 'gpt-6.2-sol', effort = 'medium') {
   checkEffort(effort);
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/.test(model)) throw new Error('Nama model tidak valid. Gunakan huruf, angka, titik, garis, atau slash.');
   return template.replace(/^model = .*$/m, `model = "${model}"`).replace(/^review_model = .*$/m, `review_model = "${model}"`).replace(/^model_reasoning_effort = .*$/m, `model_reasoning_effort = "${effort}"`);
@@ -81,7 +81,7 @@ export async function setup(p, ui, { source = SOURCE_ROOT, platform = process.pl
   await assertNoSymlink(p.config);
   if (await exists(p.config)) replace = await ui.confirm('Config sudah ada. Ganti dengan template Xingchi baru? Salinan cadangan akan dibuat.');
   if (!await exists(p.config) || replace) {
-    const model = await ui.ask('Model [gpt-6.1-sol]: ', 'gpt-6.1-sol');
+    const model = await ui.ask('Model [gpt-6.2-sol]: ', 'gpt-6.2-sol');
     const effort = checkEffort(await ui.ask('Effort [medium] (minimal/low/medium/high/xhigh/max): ', 'medium'));
     const content = renderConfig(await fs.readFile(path.join(source, 'templates', 'config.toml'), 'utf8'), model, effort);
     if (replace) await atomicWrite(p.config + '.backup-' + Date.now(), await fs.readFile(p.config), { overwrite: false });

@@ -4,7 +4,7 @@ Untuk mulai dengan wizard, ikuti [README: mulai setup](../README.md#mulai-setup)
 
 Siapkan Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, dan API key Xingchi. Semua command pemasangan dijalankan **dari folder clone repo atau hasil ekstrak release**. Jangan masukkan key ke argumen command atau file contoh.
 
-Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases): **ZIP untuk Windows** atau **tar.gz untuk Linux/macOS**. Ekstrak, lalu buka terminal di folder `cdx-warping-<versi>` hasil ekstrak sebelum menjalankan command setup di bawah. Node.js >=20 tetap wajib. Git hanya diperlukan jika memilih clone dan `cdx update`. ZIP juga bisa dipakai di Linux/macOS; jika izin executable hilang saat diekstrak, jalankan `chmod +x ./cdx` sebelum setup. tar.gz mempertahankan izin executable launcher. Lihat [langkah download di README](../README.md#tanpa-git-download-release).
+Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases): **ZIP untuk Windows** atau **tar.gz untuk Linux/macOS**. Ekstrak, lalu buka terminal di folder hasil ekstrak (`cdx-warping-0.1.0` untuk release v0.1.0 yang terbit sebelum rename; `cdx-wrapper-<versi>` untuk release berikutnya) sebelum menjalankan command setup di bawah. Node.js >=20 tetap wajib. Git hanya diperlukan jika memilih clone dan `cdx update`. ZIP juga bisa dipakai di Linux/macOS; jika izin executable hilang saat diekstrak, jalankan `chmod +x ./cdx` sebelum setup. tar.gz mempertahankan izin executable launcher. Lihat [langkah download di README](../README.md#tanpa-git-download-release).
 
 ## Pilihan yang disarankan: wizard
 
@@ -12,7 +12,7 @@ Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.c
 ./cdx setup
 ```
 
-Pada `[y/N]`, ketik **`y` lalu Enter** jika setuju; Enter saja atau `N` berarti tidak. Untuk instalasi baru, setujui pemasangan Codex bila ditawarkan serta penambahan PATH. Ketika config dibuat/diganti, wizard menanyakan model lalu effort sebelum akun. Enter pada kedua pertanyaan itu memakai `gpt-6.1-sol` dan `medium`.
+Pada `[y/N]`, ketik **`y` lalu Enter** jika setuju; Enter saja atau `N` berarti tidak. Untuk instalasi baru, setujui pemasangan Codex bila ditawarkan serta penambahan PATH. Ketika config dibuat/diganti, wizard menanyakan model lalu effort sebelum akun. Enter pada kedua pertanyaan itu memakai `gpt-6.2-sol` dan `medium`.
 
 macOS ditampilkan sebagai `darwin` pada banner. Wizard tidak menawarkan migrasi Linux atau adopsi Windows. Runtime cdx berada di `~/.cdx`, terpisah dari config dan sesi Codex utama di `~/.codex`.
 
@@ -39,7 +39,7 @@ Lewati pemasangan jika Codex sudah tersedia. Pastikan `codex --version` bekerja 
 ./cdx setup --manual
 ```
 
-Mode ini menyalin app/launcher ke `~/.cdx`, menyiapkan folder/state, dan membuat config default jika belum ada. Model default `gpt-6.1-sol`, effort `medium`; config yang sudah ada dipertahankan. Mode ini tidak memasang Codex, meminta model/effort atau key, membaca instalasi lama, mengubah PATH, atau menjalankan doctor otomatis.
+Mode ini menyalin app/launcher ke `~/.cdx`, menyiapkan folder/state, dan membuat config default jika belum ada. Model default `gpt-6.2-sol`, effort `medium`; config yang sudah ada dipertahankan. Mode ini tidak memasang Codex, meminta model/effort atau key, membaca instalasi lama, mengubah PATH, atau menjalankan doctor otomatis.
 
 ### 3. Simpan key secara interaktif
 
@@ -98,7 +98,7 @@ Perbaiki baris `[PERIKSA]` sesuai petunjuk. Dari folder proyek, `cdx` memulai se
 
 Key disimpan lokal dalam file akun dengan mode `0600`, bukan dienkripsi. Akun berbagi config dan sesi dalam `~/.cdx/home`; `--account` hanya memilih key proses tersebut. Jika membawa data dari perangkat lain, buat cadangan dan jaga izin file; login ulang melalui prompt bisa lebih mudah daripada memindahkan file key.
 
-**Instalasi ZIP/arsip tidak bisa update otomatis** dan `cdx update` akan menolak. Download release baru dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases), ekstrak ke folder baru, lalu jalankan setup lagi dari sana dengan command yang sama. Gunakan runtime yang sama dan tolak penggantian config agar akun, config, sesi, dan akun aktif dipertahankan. Di Windows, setujui adopsi instalasi agar setup berlanjut.
+**Instalasi ZIP/arsip tidak bisa update otomatis** dan `cdx update` akan menolak. Download release baru dari [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases), ekstrak ke folder baru, lalu jalankan setup lagi dari sana dengan command yang sama. Gunakan runtime yang sama dan tolak penggantian config agar akun, config, sesi, dan akun aktif dipertahankan. Di Windows, setujui adopsi instalasi agar setup berlanjut.
 
 Untuk jalur Git, `cdx update` hanya memperbarui app dari clone bersih setelah konfirmasi. Codex CLI dikelola terpisah melalui npm. `cdx uninstall` secara default mempertahankan akun/config/sesi; penghapusan data perlu persetujuan tambahan dan teks `HAPUS DATA`. Lihat [perawatan](../README.md#data-keamanan-dan-perawatan) dan [troubleshooting](troubleshooting.md).
 

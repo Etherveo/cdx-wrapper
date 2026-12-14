@@ -23,7 +23,7 @@ test('wizard temp lengkap: model, effort, key tersembunyi injectable, PATH dan p
 });
 test('install npm perlu konfirmasi; penolakan tidak menjalankan installer', async t => {
   const f = await fixture(t, { initialized: false }); let installed = false;
-  const ui = scriptedUI({ answers: ['gpt-6.1-sol', 'medium', 'first'], confirms: [false, false] });
+  const ui = scriptedUI({ answers: ['gpt-6.2-sol', 'medium', 'first'], confirms: [false, false] });
   await setup(f.p, ui, { source: repo, env: f.env, platform: 'linux', discover: () => null, installCodex: async () => { installed = true; }, inspect: async () => {} });
   assert.equal(installed, false);
   const yes = scriptedUI({ confirms: [true, false, false] }); let args;
@@ -35,7 +35,7 @@ test('config existing dipertahankan; penggantian eksplisit menyimpan cadangan', 
   const f = await fixture(t); await fs.writeFile(f.p.config, '# config milik pengguna\n');
   await setup(f.p, scriptedUI(), { source: repo, platform: 'linux', env: f.env, discover: () => f.binary, inspect: async () => {} });
   assert.equal(await fs.readFile(f.p.config, 'utf8'), '# config milik pengguna\n');
-  const ui = scriptedUI({ answers: ['gpt-6.1-sol', 'max'], confirms: [true, false] });
+  const ui = scriptedUI({ answers: ['gpt-6.2-sol', 'max'], confirms: [true, false] });
   await setup(f.p, ui, { source: repo, platform: 'linux', env: f.env, discover: () => f.binary, inspect: async () => {} });
   const backups = (await fs.readdir(f.p.home)).filter(n => n.startsWith('config.toml.backup-'));
   assert.equal(backups.length, 1); assert.equal(await fs.readFile(path.join(f.p.home, backups[0]), 'utf8'), '# config milik pengguna\n');
@@ -99,7 +99,7 @@ test('adopsi Windows di tempat dengan persetujuan mempertahankan akun/config/ses
 });
 test('template khusus Xingchi, defaults, tanpa key; validasi TOML injection', async () => {
   const template = await fs.readFile(path.join(repo, 'templates/config.toml'), 'utf8');
-  assert.match(template, /^model = "gpt-6\.1-sol"$/m); assert.match(template, /^review_model = "gpt-6\.1-sol"$/m);
+  assert.match(template, /^model = "gpt-6\.2-sol"$/m); assert.match(template, /^review_model = "gpt-6\.2-sol"$/m);
   assert.match(template, /^model_reasoning_effort = "medium"$/m);
   assert.equal(renderConfig(template), template);
   assert.doesNotMatch(template, /XINGCHI_API_KEY\s*=/); assert.match(template, /env_key = "XINGCHI_API_KEY"/);
@@ -114,7 +114,7 @@ test('template dan substitusi setup mempertahankan field acuan Xingchi di bagian
     'model_providers.OpenAI': ['name = "Xingchi"', 'base_url = "https://api.xingchiapi.com/v1"', 'wire_api = "responses"', 'requires_openai_auth = false', 'env_key = "XINGCHI_API_KEY"'],
     'model_providers.OpenAI.http_headers': ['"x-openai-actor-authorization" = "local-image-extension"']
   };
-  for (const [model, effort] of [['gpt-6.1-sol', 'medium'], ['custom/model-v2', 'high']]) {
+  for (const [model, effort] of [['gpt-6.2-sol', 'medium'], ['custom/model-v2', 'high']]) {
     const config = renderConfig(template, model, effort);
     const parts = config.split(/^\[([^\]\r\n]+)\]\r?$/m);
     const sections = new Map([['', parts[0]]]);

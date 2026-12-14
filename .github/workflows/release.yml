@@ -37,10 +37,10 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir dist
-          git archive --format=zip --prefix="cdx-warping-${RELEASE_VERSION}/" --output="dist/cdx-warping-v${RELEASE_VERSION}.zip" HEAD
-          git archive --format=tar.gz --prefix="cdx-warping-${RELEASE_VERSION}/" --output="dist/cdx-warping-v${RELEASE_VERSION}.tar.gz" HEAD
+          git archive --format=zip --prefix="cdx-wrapper-${RELEASE_VERSION}/" --output="dist/cdx-wrapper-v${RELEASE_VERSION}.zip" HEAD
+          git archive --format=tar.gz --prefix="cdx-wrapper-${RELEASE_VERSION}/" --output="dist/cdx-wrapper-v${RELEASE_VERSION}.tar.gz" HEAD
           cd dist
-          sha256sum "cdx-warping-v${RELEASE_VERSION}.zip" "cdx-warping-v${RELEASE_VERSION}.tar.gz" > SHA256SUMS
+          sha256sum "cdx-wrapper-v${RELEASE_VERSION}.zip" "cdx-wrapper-v${RELEASE_VERSION}.tar.gz" > SHA256SUMS
       - name: Terbitkan release baru (tolak jika sudah ada)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,6 +53,6 @@ jobs:
             exit 1
           fi
           gh release create "$RELEASE_TAG" --verify-tag --title "$RELEASE_TAG" --notes-file .github/RELEASE-NOTES.md \
-            "dist/cdx-warping-v${RELEASE_VERSION}.zip" \
-            "dist/cdx-warping-v${RELEASE_VERSION}.tar.gz" \
+            "dist/cdx-wrapper-v${RELEASE_VERSION}.zip" \
+            "dist/cdx-wrapper-v${RELEASE_VERSION}.tar.gz" \
             dist/SHA256SUMS

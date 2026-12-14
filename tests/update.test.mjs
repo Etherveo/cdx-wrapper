@@ -35,7 +35,7 @@ test('sumber ada tanpa .git ditolak sebagai ZIP sebelum Git/prompt dan runtime t
   await writeState(f.p, { ...await readState(f.p), sourceRoot: source });
   const before = await snapshot(f.p.root);
   const execute = () => assert.fail('Git tidak boleh dijalankan');
-  const message = 'Instalasi ZIP/arsip tidak bisa update otomatis. Download release baru dari GitHub Releases: https://github.com/Etherveo/cdx-warping/releases, ekstrak, lalu jalankan setup lagi dari folder baru. Akun, config, sesi, dan akun aktif dipertahankan jika memakai runtime yang sama dan menolak penggantian config; di Windows setujui adopsi instalasi.';
+  const message = 'Instalasi ZIP/arsip tidak bisa update otomatis. Download release baru dari GitHub Releases: https://github.com/Etherveo/cdx-wrapper/releases, ekstrak, lalu jalankan setup lagi dari folder baru. Akun, config, sesi, dan akun aktif dipertahankan jika memakai runtime yang sama dan menolak penggantian config; di Windows setujui adopsi instalasi.';
   await assert.rejects(checkUpdate(f.p, { git: null, execute }), { message });
   await assert.rejects(update(f.p, { confirmed: true, git: 'fixture-git', execute }), { message });
   const result = await cli(['update'], f.env);

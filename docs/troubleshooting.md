@@ -117,7 +117,7 @@ Jika config belum ada, setup akan membuatnya. Mode `setup --manual` hanya membua
 
 Doctor tidak menghubungi API Xingchi dan tidak memvalidasi nilai key, kuota/saldo, ketersediaan model, atau fitur Codex. Jika semua `[OK]` tetapi Codex gagal menghubungi API, periksa pesan Codex, koneksi internet, serta status key/kuota melalui layanan Xingchi. Masukkan ulang key hanya lewat `cdx login nama`; jangan kirim key untuk meminta bantuan.
 
-Jika model atau effort ditolak, coba `cdx --effort medium`. Nilai yang diterima wrapper adalah `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, tetapi dukungan bergantung pada versi Codex dan model Xingchi. cdx tidak menurunkan `max` atau mengganti model secara diam-diam. Periksa config dengan `cdx config`; config lama hasil salinan mungkin belum memakai provider/model yang sesuai. Codex CLI diperbarui terpisah melalui npm, bukan oleh `cdx update`.
+Jika model atau effort ditolak, coba `cdx --effort medium`. Nilai yang diterima wrapper adalah `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, tetapi dukungan bergantung pada versi Codex dan model Xingchi. cdx tidak menurunkan `max` atau mengganti model secara diam-diam; ganti model persisten hanya lewat `cdx --model sol` (`gpt-6.2-sol`) atau `cdx --model astra` (`gpt-6.3-astra`), dan sesi yang sedang jalan tidak berubah. Periksa config dengan `cdx config`; config lama hasil salinan mungkin belum memakai provider/model yang sesuai. Codex CLI diperbarui terpisah melalui npm, bukan oleh `cdx update`.
 
 ## Riwayat kosong atau ingin bantuan Codex
 
@@ -129,7 +129,7 @@ Gunakan `cdx -- --help` untuk bantuan Codex asli; `cdx help` dan `cdx --help` me
 
 ## Update dan uninstall
 
-**Update menolak instalasi ZIP/arsip:** instalasi tanpa `.git` tidak bisa update otomatis. Download asset ZIP (Windows) atau tar.gz (Linux/macOS) yang baru dari [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases), ekstrak ke folder baru, lalu jalankan setup dari sana: `.\cdx.cmd setup` di PowerShell atau `./cdx setup` di Linux/macOS. ZIP juga bisa dipakai di Linux/macOS; jika `Permission denied`, jalankan `chmod +x ./cdx` dahulu. Git tidak diperlukan; Node.js >=20 tetap wajib. Gunakan runtime yang sama, tolak penggantian config, dan di Windows setujui adopsi agar akun, config, sesi, dan akun aktif dipertahankan.
+**Update menolak instalasi ZIP/arsip:** instalasi tanpa `.git` tidak bisa update otomatis. Download asset ZIP (Windows) atau tar.gz (Linux/macOS) yang baru dari [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases), ekstrak ke folder baru, lalu jalankan setup dari sana: `.\cdx.cmd setup` di PowerShell atau `./cdx setup` di Linux/macOS. ZIP juga bisa dipakai di Linux/macOS; jika `Permission denied`, jalankan `chmod +x ./cdx` dahulu. Git tidak diperlukan; Node.js >=20 tetap wajib. Gunakan runtime yang sama, tolak penggantian config, dan di Windows setujui adopsi agar akun, config, sesi, dan akun aktif dipertahankan.
 
 **Sumber setup hilang/tidak tercatat atau bukan path absolut ke folder:** clone repo atau download ZIP release dari halaman yang sama, lalu jalankan setup dari folder itu. Setup mencatat sumber baru. Untuk mempertahankan data, gunakan runtime yang sama dan tolak penggantian config; di Windows setujui adopsi.
 

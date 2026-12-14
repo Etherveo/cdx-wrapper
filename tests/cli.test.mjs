@@ -10,8 +10,8 @@ import { fixture, cli, repo, scriptedUI } from './support/helpers.mjs';
 const digest = s => createHash('sha256').update(s).digest('hex');
 
 test('parsing flags di depan: urutan, =, separator, validasi', () => {
-  assert.deepEqual(parseArgs(['--effort=max', '--account', 'beta', 'exec', '--account=literal']), { account: 'beta', effort: 'max', escaped: false, args: ['exec', '--account=literal'] });
-  assert.deepEqual(parseArgs(['--account=alpha', '--effort', 'low', '--', '--help']), { account: 'alpha', effort: 'low', escaped: true, args: ['--help'] });
+  assert.deepEqual(parseArgs(['--effort=max', '--account', 'beta', 'exec', '--account=literal']), { account: 'beta', effort: 'max', model: null, escaped: false, args: ['exec', '--account=literal'] });
+  assert.deepEqual(parseArgs(['--account=alpha', '--effort', 'low', '--', '--help']), { account: 'alpha', effort: 'low', model: null, escaped: true, args: ['--help'] });
   for (const args of [['--account'], ['--effort'], ['--effort='], ['--effort', 'invalid'], ['--account', '../x']]) assert.throws(() => parseArgs(args));
   assert.deepEqual(parseArgs(['exec', '--effort', 'literal']).args, ['exec', '--effort', 'literal']);
 });

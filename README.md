@@ -1,4 +1,4 @@
-# cdx-warping
+# cdx-wrapper
 
 `cdx` adalah wrapper kecil untuk menjalankan **Codex CLI asli** memakai API Xingchi. Tampilan percakapan, pemilihan riwayat, dan fitur bekerja dengan kode berasal dari Codex CLI. Xingchi adalah penyedia API yang dihubungi Codex; kamu perlu menyiapkan API key Xingchi sendiri.
 
@@ -26,8 +26,8 @@ Pilih jalur tanpa Git di bawah atau blok clone sesuai sistemmu. Blok clone melak
 
 ### Tanpa Git: download release
 
-1. Buka [GitHub Releases](https://github.com/Etherveo/cdx-warping/releases). Download asset **`cdx-warping-v<versi>.zip` untuk Windows** atau **`cdx-warping-v<versi>.tar.gz` untuk Linux/macOS**, misalnya versi `0.1.0`. Gunakan asset tersebut agar isi sesuai panduan ini.
-2. Ekstrak arsip, lalu buka terminal di folder hasil ekstrak **`cdx-warping-<versi>`** yang berisi `cdx`, `cdx.cmd`, `src/`, dan `README.md`. Git tidak diperlukan; **Node.js >=20 tetap wajib**.
+1. Buka [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases). Release saat ini, **v0.1.0**, terbit sebelum repo diganti namanya, jadi asset-nya masih **`cdx-warping-v0.1.0.zip` untuk Windows** atau **`cdx-warping-v0.1.0.tar.gz` untuk Linux/macOS**. Release berikutnya memakai nama `cdx-wrapper-v<versi>`.
+2. Ekstrak arsip, lalu buka terminal di folder hasil ekstrak (**`cdx-warping-0.1.0`** untuk v0.1.0, `cdx-wrapper-<versi>` untuk release berikutnya) yang berisi `cdx`, `cdx.cmd`, `src/`, dan `README.md`. Git tidak diperlukan; **Node.js >=20 tetap wajib**.
 3. Jalankan setup sesuai OS dengan command yang sama seperti jalur clone:
 
 | Sistem | Command dari folder hasil ekstrak |
@@ -43,24 +43,24 @@ Lanjutkan ke [cara menjawab wizard](#menjawab-wizard-langkah-demi-langkah). **In
 ### Windows — PowerShell
 
 ```powershell
-git clone https://github.com/Etherveo/cdx-warping.git
-cd cdx-warping
+git clone https://github.com/Etherveo/cdx-wrapper.git
+cd cdx-wrapper
 .\cdx.cmd setup
 ```
 
 ### Linux
 
 ```sh
-git clone https://github.com/Etherveo/cdx-warping.git
-cd cdx-warping
+git clone https://github.com/Etherveo/cdx-wrapper.git
+cd cdx-wrapper
 ./cdx setup
 ```
 
 ### macOS
 
 ```sh
-git clone https://github.com/Etherveo/cdx-warping.git
-cd cdx-warping
+git clone https://github.com/Etherveo/cdx-wrapper.git
+cd cdx-wrapper
 ./cdx setup
 ```
 
@@ -68,7 +68,7 @@ cd cdx-warping
 
 **Pada semua pertanyaan `[y/N]`, ketik `y` lalu tekan Enter jika ingin menyetujui. Menekan Enter saja atau mengetik `N` lalu Enter berarti tidak.** Jangan menekan Enter terus-menerus: pemasangan Codex dan penambahan PATH membutuhkan jawaban `y` jika kamu menginginkannya.
 
-Pada pertanyaan dengan nilai default seperti `Model [gpt-6.1-sol]`, Enter memakai nilai dalam kurung siku. Pertanyaan nama akun dan key tidak punya default; keduanya perlu diisi. Prompt di bawah mengikuti urutan wizard. Beberapa hanya muncul jika kondisi yang disebutkan terpenuhi.
+Pada pertanyaan dengan nilai default seperti `Model [gpt-6.2-sol]`, Enter memakai nilai dalam kurung siku. Pertanyaan nama akun dan key tidak punya default; keduanya perlu diisi. Prompt di bawah mengikuti urutan wizard. Beberapa hanya muncul jika kondisi yang disebutkan terpenuhi.
 
 ### 1. Baca informasi lingkungan
 
@@ -133,11 +133,11 @@ Ketik `y` lalu Enter jika memang ingin mengganti seluruh config dengan template 
 **Hanya ketika config akan dibuat atau diganti**, wizard bertanya secara berurutan:
 
 ```text
-Model [gpt-6.1-sol]:
+Model [gpt-6.2-sol]:
 Effort [medium] (minimal/low/medium/high/xhigh/max):
 ```
 
-Untuk mulai dengan default template, **tekan Enter pada masing-masing pertanyaan**: model `gpt-6.1-sol` dan effort `medium`. Effort mengatur tingkat penalaran yang diminta ke model. Jika sudah tahu model atau effort yang ingin dipakai, ketik nilainya lalu Enter. Model juga dipakai untuk `review_model` dalam config.
+Untuk mulai dengan default template, **tekan Enter pada masing-masing pertanyaan**: model `gpt-6.2-sol` dan effort `medium`. Effort mengatur tingkat penalaran yang diminta ke model. Jika sudah tahu model atau effort yang ingin dipakai, ketik nilainya lalu Enter. Model juga dipakai untuk `review_model` dalam config.
 
 Pilihan effort yang diterima cdx adalah `minimal`, `low`, `medium`, `high`, `xhigh`, dan `max`. Dukungan sebenarnya bergantung pada Codex dan model Xingchi. Nilai yang diterima wizard belum membuktikan model tersedia pada API; cdx tidak mengganti effort yang ditolak secara diam-diam.
 
@@ -210,7 +210,7 @@ cdx: <platform>/<arsitektur>, Node <versi>, shell <shell>. Runtime: <folder .cdx
 Codex CLI belum ditemukan di PATH.
 Pasang Codex melalui npm sekarang? [y/N]: y
 <proses pemasangan npm>
-Model [gpt-6.1-sol]: <tekan Enter>
+Model [gpt-6.2-sol]: <tekan Enter>
 Effort [medium] (minimal/low/medium/high/xhigh/max): <tekan Enter>
 Nama akun (contoh: sailox): sailox
 API key Xingchi (input tersembunyi): <tempel key sendiri; input tidak terlihat; tekan Enter>
@@ -262,6 +262,7 @@ Pada instalasi baru, riwayat cdx kosong sampai kamu membuat sesi. Sesi Codex uta
 | `cdx current` | Tampilkan nama akun yang akan dipakai. |
 | `cdx --account kerja` | Buka Codex dengan akun `kerja` hanya untuk proses ini. |
 | `cdx --effort high` | Gunakan effort `high` hanya untuk proses ini. |
+| `cdx --model sol` / `cdx --model astra` | Ganti `model` dan `review_model` persisten di config ke `gpt-6.2-sol` / `gpt-6.3-astra`. |
 | `cdx exec "Jelaskan struktur proyek ini"` | Teruskan tugas non-interaktif ke `codex exec`. |
 | `cdx doctor` | Periksa instalasi tanpa mengubah file; exit code 1 jika ada `[PERIKSA]`. |
 | `cdx config` | Lihat lokasi runtime, config, akun, home Codex cdx, dan binary Codex. |
@@ -271,13 +272,23 @@ Pada instalasi baru, riwayat cdx kosong sampai kamu membuat sesi. Sesi Codex uta
 | `cdx -- --help` | Bantuan Codex asli. `cdx --version` juga diteruskan ke Codex asli. |
 | `cdx setup` / `cdx init` | Jalankan ulang wizard pemasangan/perbaikan. |
 
-Letakkan flag cdx **sebelum** command/argumen Codex. Bentuk `--flag nilai` dan `--flag=nilai` didukung; urutan kedua flag bebas:
+Letakkan flag cdx **sebelum** command/argumen Codex. Bentuk `--flag nilai` dan `--flag=nilai` didukung; urutan flag bebas:
 
 ```sh
 cdx --account kerja --effort=high history --last
 ```
 
 Setelah argumen pertama yang bukan flag cdx, argumen berikutnya diteruskan ke Codex. Pemisah `--` menghentikan pengenalan command/flag wrapper. `--effort` ditujukan untuk menjalankan Codex, bukan command pengelolaan seperti `login` atau `doctor`. `--account` tidak dipakai dengan `setup`, `login`, `use`, `remove`, `update`, atau `uninstall`.
+
+`--model` berbeda dari `--effort`: ini bukan pilihan sementara atau ganti model di dalam Codex interaktif, melainkan menulis ulang `model` dan `review_model` top-level di `.cdx/home/config.toml`. `sol` berarti `gpt-6.2-sol`, `astra` berarti `gpt-6.3-astra`; nilai lain ditolak.
+
+```sh
+cdx --model sol
+cdx --model=astra exec "cek bug ini"
+cdx --account kerja --effort high --model sol history --last
+```
+
+Tanpa argumen Codex sesudahnya, `cdx --model sol` hanya mengganti config, melaporkan model baru, lalu keluar tanpa membuka Codex. Dengan argumen seperti `exec` atau `history`, config diganti dulu lalu perintah itu dijalankan. `--model` tidak boleh digabung dengan command pengelolaan seperti `setup`, `doctor`, atau `update`. Sesi Codex yang sedang jalan tidak berubah; model baru berlaku untuk proses berikutnya.
 
 ### Akun dan dua terminal
 

@@ -10,19 +10,21 @@ import { doctor } from './doctor.mjs';
 import { checkUpdate, update, uninstall } from './update.mjs';
 import { appVersion } from './install.mjs';
 import { createUI } from './prompt.mjs';
+import { checkModel, setModel } from './model.mjs';
 
 export function parseArgs(argv) {
-  const result = { account: null, effort: null, args: [], escaped: false };
+  const result = { account: null, effort: null, model: null, args: [], escaped: false };
   let i = 0;
   for (; i < argv.length;) {
     const arg = argv[i];
     if (arg === '--') { result.escaped = true; i++; break; }
-    const match = /^(--account|--effort)(?:=(.*))?$/.exec(arg);
+    const match = /^(--account|--effort|--model)(?:=(.*))?$/.exec(arg);
     if (!match) break;
     const value = match[2] !== undefined ? match[2] : argv[++i];
     if (!value || value.startsWith('--')) throw new Error(`${match[1]} memerlukan nilai.`);
     if (match[1] === '--account') result.account = checkName(value);
-    else result.effort = checkEffort(value);
+    else if (match[1] === '--effort') result.effort = checkEffort(value);
+    else result.model = checkModel(value);
     i++;
   }
   result.args = argv.slice(i);
@@ -37,6 +39,7 @@ const HELP = `cdx 0.1.0 — Codex CLI khusus Xingchi
   cdx list | current         Lihat nama akun (tanpa key)
   cdx --account <nama>       Pilih akun hanya untuk proses ini
   cdx --effort <level>       minimal/low/medium/high/xhigh/max
+  cdx --model astra|sol      Ganti model+review_model persisten di config
   cdx history [opsi]         Lihat/lanjut riwayat (alias codex resume)
   cdx doctor                Periksa instalasi, tanpa perubahan
   cdx config [--open]        Lokasi config; buka dengan aplikasi OS
@@ -47,6 +50,7 @@ const HELP = `cdx 0.1.0 — Codex CLI khusus Xingchi
   cdx help | --help          Bantuan wrapper ini
 
 Flag wrapper hanya di depan, urutan bebas; bentuk = juga boleh.
+--model astra=gpt-6.3-astra, sol=gpt-6.2-sol; tanpa argumen Codex hanya mengganti config.
 Argumen lain diteruskan. Contoh: cdx exec "cek bug ini".
 cdx history --all / --last; cdx resume juga tetap diteruskan.
 Bantuan asli Codex: cdx -- --help (atau codex --help).
@@ -64,6 +68,7 @@ export async function main(argv = process.argv.slice(2), { env = process.env, p 
   if (account) checkName(account);
   const command = parsed.escaped ? null : args[0];
   const wrapper = ['setup', 'init', 'login', 'use', 'list', 'current', 'doctor', 'config', 'update', 'remove', 'uninstall', 'version', 'help', '--help'].includes(command);
+  if (wrapper && parsed.model) throw new Error('--model tidak dipakai dengan command pengelolaan cdx.');
   if (wrapper && effort) throw new Error('--effort digunakan sebelum argumen Codex, bukan command pengelolaan cdx.');
   if (account && ['setup', 'init', 'login', 'use', 'remove', 'uninstall', 'update'].includes(command)) throw new Error('--account/CDX_ACCOUNT tidak dipakai dengan command pengelolaan akun/instalasi.');
   const codex = () => {
@@ -133,6 +138,12 @@ export async function main(argv = process.argv.slice(2), { env = process.env, p 
   }
   // --help/--version asli bisa dipakai sebelum setup.
   const informational = args.length === 1 && ['--help', '--version'].includes(args[0]);
+  if (parsed.model) {
+    if (account || (args.length && !informational)) await resolveAccount(p, account);
+    if (args.length) codex();
+    ui.say('Model: ' + await setModel(p, parsed.model));
+    if (!args.length) return 0;
+  }
   if (!informational && !await exists(p.config)) { ui.say('cdx belum siap. Jalankan cdx setup terlebih dahulu.'); return 1; }
   const childEnv = { ...env, CODEX_HOME: p.home };
   delete childEnv.XINGCHI_API_KEY;
