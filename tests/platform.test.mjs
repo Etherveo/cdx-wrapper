@@ -5,7 +5,7 @@ import path from 'node:path';
 import { detectPlatform, detectShell, findBinary, pathContains, quoteCmdArg, spawnSpec, runSync } from '../src/platform.mjs';
 import { editProfile, editWindowsPath, managePath, profilePath, windowsUserPath, configurePath } from '../src/path-env.mjs';
 import { readState } from '../src/files.mjs';
-import { getPaths } from '../src/paths.mjs';
+import { getPaths, normalizePinPath, findPinnedAccount } from '../src/paths.mjs';
 import { fixture, cli, repo } from './support/helpers.mjs';
 import { spawn } from 'node:child_process';
 
@@ -16,6 +16,24 @@ test('platform, shell, root deterministik', () => {
   assert.equal(detectShell({}, 'darwin'), 'zsh'); assert.equal(detectShell({}, 'win32'), 'cmd');
   assert.throws(() => getPaths({ env: { CDX_ROOT: path.parse(process.cwd()).root } }));
   assert.equal(profilePath('/fixture', 'bash', {}, 'darwin'), path.join('/fixture', '.bash_profile'));
+});
+test('pin absolut POSIX, drive Windows, UNC dan batas komponen folder', () => {
+  const windows = new Map([
+    [normalizePinPath('C:\\', 'win32'), 'root'],
+    [normalizePinPath('c:/Repo/./tools/../', 'win32'), 'repo'],
+    [normalizePinPath('C:\\Repo\\Tools\\', 'win32'), 'nested'],
+    [normalizePinPath('\\\\Server\\Share\\Work', 'win32'), 'network']
+  ]);
+  assert.equal(findPinnedAccount(windows, 'C:\\repo\\TOOLS\\src', 'win32'), 'nested');
+  assert.equal(findPinnedAccount(windows, 'c:/Repo/Lib', 'win32'), 'repo');
+  assert.equal(findPinnedAccount(windows, 'c:/Repo-old', 'win32'), 'root');
+  assert.equal(findPinnedAccount(windows, 'D:\\repo', 'win32'), null);
+  assert.equal(findPinnedAccount(windows, '\\\\server\\share\\work\\src', 'win32'), 'network');
+  for (const folder of ['C:repo', '\\repo', 'repo']) assert.throws(() => normalizePinPath(folder, 'win32'));
+  const posix = new Map([['/', 'root'], [normalizePinPath('/Repo/./lib/../', 'linux'), 'repo']]);
+  assert.equal(findPinnedAccount(posix, '/Repo/lib', 'linux'), 'repo');
+  assert.equal(findPinnedAccount(posix, '/repo/lib', 'linux'), 'root');
+  assert.equal(findPinnedAccount(posix, '/Repo-other', 'linux'), 'root');
 });
 test('PATH manual menyimpan profile untuk uninstall dan mempertahankan mode file', async t => {
   const f = await fixture(t);

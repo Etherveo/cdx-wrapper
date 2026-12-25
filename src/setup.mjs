@@ -6,9 +6,14 @@ import { findBinary, detectShell, runChild } from './platform.mjs';
 import { listAccounts, currentAccount, login, useAccount, checkName, loadKey, saveAccount, hardenWindows } from './accounts.mjs';
 import { managePath } from './path-env.mjs';
 import { doctor } from './doctor.mjs';
+import { migrateDaemon } from './daemon.mjs';
+import { EFFORTS } from './model.mjs';
 
-export const EFFORTS = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
-export function checkEffort(value) { if (!EFFORTS.includes(value)) throw new Error('Effort harus minimal, low, medium, high, xhigh, atau max.'); return value; }
+export { EFFORTS };
+export function checkEffort(value) {
+  if (!EFFORTS.includes(value)) throw new Error(`Effort tidak valid. Pilih salah satu dari ${EFFORTS.join(', ')}.`);
+  return value;
+}
 export function renderConfig(template, model = 'gpt-6.2-sol', effort = 'medium') {
   checkEffort(effort);
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/.test(model)) throw new Error('Nama model tidak valid. Gunakan huruf, angka, titik, garis, atau slash.');
@@ -49,8 +54,11 @@ export async function setup(p, ui, { source = SOURCE_ROOT, platform = process.pl
   const shell = detectShell(env, platform);
   ui.say(`cdx: ${platform}/${process.arch}, Node ${process.version}, shell ${shell}. Runtime: ${p.root}`);
   if (manual) {
-    await initialize(p, { source, platform });
-    ui.say('App, launcher, dan template siap. Config yang sudah ada dipertahankan. Ikuti manual PATH lalu jalankan cdx login.');
+    const fresh = !await exists(p.config);
+    const state = await initialize(p, { source, platform });
+    await migrateDaemon(p, state, { ui, env, fresh, codex: null });
+    await writeState(p, state);
+    ui.say('App, launcher, dan config siap. Ikuti manual PATH lalu jalankan cdx daftar.');
     return;
   }
   let codex = discover('codex', { env, platform });
@@ -77,18 +85,18 @@ export async function setup(p, ui, { source = SOURCE_ROOT, platform = process.pl
   const state = await initialize(p, { source, platform, createConfig: false });
   const skipped = await migrateLegacy(p, legacy, choices);
   if (skipped.length) ui.say(`${skipped.length} tujuan yang sudah ada dipertahankan atau perlu pemeriksaan ACL. Tidak ada file lama dihapus.`);
-  let replace = false;
   await assertNoSymlink(p.config);
-  if (await exists(p.config)) replace = await ui.confirm('Config sudah ada. Ganti dengan template Xingchi baru? Salinan cadangan akan dibuat.');
-  if (!await exists(p.config) || replace) {
+  const fresh = !await exists(p.config);
+  if (fresh) {
     const model = await ui.ask('Model [gpt-6.2-sol]: ', 'gpt-6.2-sol');
-    const effort = checkEffort(await ui.ask('Effort [medium] (minimal/low/medium/high/xhigh/max): ', 'medium'));
+    const effort = checkEffort(await ui.ask(`Effort [medium] (${EFFORTS.join('/')}): `, 'medium'));
     const content = renderConfig(await fs.readFile(path.join(source, 'templates', 'config.toml'), 'utf8'), model, effort);
-    if (replace) await atomicWrite(p.config + '.backup-' + Date.now(), await fs.readFile(p.config), { overwrite: false });
-    await atomicWrite(p.config, content);
+    await atomicWrite(p.config, content, { overwrite: false });
   }
+  await migrateDaemon(p, state, { ui, env, fresh, codex });
+  await writeState(p, state);
   if (!(await listAccounts(p)).length) await login(p, null, ui);
-  else if (!await currentAccount(p)) await useAccount(p, await ui.ask('Pilih nama akun aktif (lihat akun yang sudah diadopsi): '));
+  else if (!await currentAccount(p)) await useAccount(p, await ui.ask('Pilih nama akun global (lihat akun yang sudah diadopsi): '), ui.say);
   // Adopsi Windows tidak mengubah isi akun; perketat izin sebagai best-effort.
   if (platform === 'win32' && legacy.adoption) for (const name of await listAccounts(p)) hardenWindows(path.join(p.accounts, name + '.env'));
   if (await ui.confirm('Tambahkan folder bin cdx ke PATH pengguna?')) {

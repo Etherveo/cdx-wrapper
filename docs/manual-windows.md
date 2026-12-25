@@ -4,7 +4,7 @@ Untuk mulai dengan wizard, ikuti [README: mulai setup](../README.md#mulai-setup)
 
 Siapkan Node.js >=20, npm bila perlu memasang Codex, terminal interaktif, serta API key Xingchi. Semua command pemasangan di bawah dijalankan **dari folder clone repo atau hasil ekstrak release**. Jangan menulis key ke argumen command atau file contoh.
 
-Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases): **ZIP untuk Windows** atau **tar.gz untuk Linux/macOS**. Ekstrak, lalu buka terminal di folder hasil ekstrak (`cdx-warping-0.1.0` untuk release v0.1.0 yang terbit sebelum rename; `cdx-wrapper-<versi>` untuk release berikutnya) sebelum menjalankan command setup di bawah. Node.js >=20 tetap wajib. Git hanya diperlukan jika memilih clone dan `cdx update`. ZIP juga bisa dipakai di Linux/macOS; jika izin executable hilang saat diekstrak, jalankan `chmod +x ./cdx` sebelum setup. tar.gz mempertahankan izin executable launcher. Lihat [langkah download di README](../README.md#tanpa-git-download-release).
+Untuk memasang tanpa Git di Windows, unduh `cdx-wrapper-v<versi>.zip` dari [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases) lalu ekstrak. Pilih rilis yang menyebut pin path, `--no-daemon`, dan `--effort ultra`. Arsip lama `cdx-warping-v0.1.0.*` mendahului perubahan ini. Lihat [pilihan sumber instalasi](../README.md#tanpa-git-download-release).
 
 ## Pilihan yang disarankan: wizard
 
@@ -12,9 +12,11 @@ Untuk memasang tanpa Git, download asset dari [GitHub Releases](https://github.c
 .\cdx.cmd setup
 ```
 
-Pada `[y/N]`, ketik **`y` lalu Enter** untuk menyetujui. Enter saja atau `N` berarti tidak. Untuk instalasi baru, setujui pemasangan Codex bila ditawarkan dan penambahan PATH. Ketika config dibuat/diganti, model lalu effort ditanyakan sebelum akun; Enter memakai `gpt-6.2-sol` dan `medium`.
+Untuk menyetujui pertanyaan `[y/N]`, ketik `y` lalu Enter. Enter saja atau `N` berarti menolak. Pada instalasi baru, setujui pemasangan Codex bila ditawarkan dan penambahan PATH. Saat membuat config, wizard menawarkan model `gpt-6.2-sol` dan effort `medium` sebagai default. Pilihan effort adalah `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, dan `ultra`.
 
-Runtime default adalah `%USERPROFILE%\.cdx`. Jika folder `accounts` atau `home` sudah ada di runtime, wizard menawarkan adopsi. Setujui dengan `y` untuk melanjutkan, termasuk saat mengulang setup; menolak adopsi membatalkan setup. App/launcher diperbarui, data lama dipakai di tempat. Config yang sudah ada hanya diganti jika kamu menyetujuinya pada pertanyaan terpisah, dengan cadangan terlebih dahulu.
+Runtime default adalah `%USERPROFILE%\.cdx`. Semua akun berbagi config dan riwayat di `%USERPROFILE%\.cdx\home`. Jika folder `accounts` atau `home` sudah ada di runtime, wizard menawarkan adopsi. Setujui dengan `y` untuk memperbarui app dan launcher sambil memakai data lama di tempat. Menolak adopsi membatalkan setup. Konfirmasi penghentian daemon diberikan terpisah.
+
+Pada runtime lama, setup interaktif atau update menawarkan [penghentian daemon](../README.md#4-migrasi-daemon-lama) satu kali setelah Codex tersedia. **Jika disetujui, turn aktif di terminal lain yang memakai daemon itu akan putus.** Tekan Enter atau `N` untuk membiarkannya berjalan. `cdx`, `cdx resume`, dan `cdx history` tetap memakai `--no-daemon`.
 
 ## Jalur manual
 
@@ -31,7 +33,7 @@ Node harus versi 20 atau lebih baru. Jika belum dikenali, pasang Node beserta np
 npm install -g @openai/codex
 ```
 
-Lewati pemasangan jika Codex sudah ada. Pastikan `codex --version` dapat dijalankan sebelum melanjutkan.
+Jika Codex sudah terpasang, periksa apakah `codex --help` mencantumkan `--no-daemon`. Jika belum, perbarui Codex CLI sebelum membuka sesi interaktif. Setelah mengubah PATH, buka PowerShell baru.
 
 ### 2. Siapkan aplikasi cdx
 
@@ -39,15 +41,17 @@ Lewati pemasangan jika Codex sudah ada. Pastikan `codex --version` dapat dijalan
 .\cdx.cmd setup --manual
 ```
 
-Mode ini menyalin app/launcher ke `%USERPROFILE%\.cdx`, menyiapkan folder/state, dan membuat config dari template jika belum ada. Default model `gpt-6.2-sol`, effort `medium`; config yang sudah ada dipertahankan. Tidak ada pemasangan Codex, pertanyaan adopsi/model/effort/key, perubahan PATH, atau doctor otomatis.
+Mode manual menyalin app dan launcher ke `%USERPROFILE%\.cdx` serta membuat config default bila belum ada. Setup dan update menetapkan `daemon_auto_start = false` di `[features]`. Jika config lama perlu diubah, cdx membuat `config.toml.backup-<waktu>` dulu dan mempertahankan pengaturan lain. Jika nilainya sudah `false`, cdx melewati penulisan.
+
+`setup --manual` tidak memasang Codex, mendaftarkan akun, mengubah PATH, atau menjalankan doctor. Tawaran stop daemon ditunda sampai setup interaktif atau update berikutnya.
 
 ### 3. Simpan key lewat prompt tersembunyi
 
 ```powershell
-& "$env:USERPROFILE\.cdx\bin\cdx.cmd" login sailox
+& "$env:USERPROFILE\.cdx\bin\cdx.cmd" daftar sailox
 ```
 
-Masukkan key sendiri pada `API key Xingchi (input tersembunyi): `, lalu Enter. Karakter maupun tanda bintang tidak tampil; itu normal. Pada instalasi baru, akun pertama otomatis aktif. Mengganti key pada nama yang sudah ada perlu persetujuan; jika sudah ada akun aktif, login menanyakan apakah akun yang disimpan ingin dijadikan aktif. Lihat [aturan login](../README.md#akun-dan-dua-terminal).
+`cdx daftar [nama]` meminta nama jika kamu tidak menuliskannya. `cdx login [nama]` tetap tersedia sebagai alias. Gunakan nama tanpa spasi seperti `sailox` atau `kerja-2`. Masukkan key hanya di prompt tersembunyi, lalu tekan Enter. Akun pertama otomatis menjadi akun global. Penggantian key memerlukan konfirmasi.
 
 ### 4. Tambahkan folder bin ke User PATH bila diinginkan
 
@@ -60,7 +64,7 @@ $parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').Replace('/
 [Environment]::SetEnvironmentVariable('Path', (($parts + $cdxBin) -join ';'), 'User')
 ```
 
-Alternatifnya, ulangi `.\cdx.cmd setup` dari folder clone/hasil ekstrak, setujui adopsi, pertahankan config, dan setujui penambahan PATH. Perubahan ini tidak mengubah PATH terminal yang sedang terbuka.
+Alternatifnya, ulangi `.\cdx.cmd setup` dari folder clone/hasil ekstrak, setujui adopsi dan setujui penambahan PATH. Perubahan ini tidak mengubah PATH terminal yang sedang terbuka.
 
 ### 5. Buka terminal baru dan periksa
 
@@ -78,6 +82,25 @@ Jika belum menambah PATH, gunakan:
 
 Dalam keadaan itu, `[PERIKSA]` pada PATH memang perlu diselesaikan jika ingin memakai command singkat. Perbaiki pemeriksaan lain sesuai petunjuk. Setelah siap, masuk ke folder proyek lalu jalankan `cdx` untuk sesi baru atau `cdx history` untuk melanjutkan sesi. Lihat [perintah sehari-hari](../README.md#perintah-sehari-hari).
 
+### 6. Pilih akun dari folder proyek
+
+Urutan prioritasnya **session > pin path terpanjang > global**. `--session` mengalahkan `CDX_ACCOUNT` dan hanya berlaku untuk satu proses. `--account` adalah alias usang `--session`. Letakkan `--session`, `--account`, `--effort`, dan `--model` sebelum argumen Codex pertama.
+
+Contoh ini memakai akun `sailox` dan `kerja` yang sudah terdaftar, PATH yang sudah siap, dan `CDX_ACCOUNT` yang kosong.
+
+```powershell
+cdx.cmd use --global sailox
+cdx.cmd use kerja
+cdx.cmd current
+cdx.cmd --session sailox --effort ultra history --last
+cdx.cmd current
+cdx.cmd use --unset
+```
+
+Kedua pemanggilan `current` menampilkan `kerja`. Hanya proses `history` memakai `sailox` dengan effort `ultra`. Semua bentuk `cdx use` selesai tanpa membuka sesi. Mengganti akun global mempertahankan pin dan menyebut jumlah pin yang berbeda jika ada.
+
+Pin di `%USERPROFILE%\.cdx\path-accounts.json` berlaku untuk subfolder. Pin terdekat menang. `cdx use --unset` melepas pin folder saat ini saja sehingga pin induk atau akun global berlaku lagi. `C:\Proyek` dan `c:\proyek` merujuk pin yang sama. Gunakan kapitalisasi nama akun sesuai `cdx list`. Lihat [contoh dua terminal](../README.md#akun-dan-dua-terminal).
+
 ## PowerShell, izin akun, dan argumen lanjutan
 
 Jika execution policy memblokir `cdx.ps1`, gunakan **`cdx.cmd`** secara eksplisit, misalnya `cdx.cmd doctor`. Tidak perlu menurunkan execution policy global. Launcher `.cmd` juga bisa dipanggil dari CMD. Ketika memanggil path berisi spasi di PowerShell, gunakan operator `&`, misalnya `& 'C:\folder clone\cdx.cmd' help`.
@@ -94,11 +117,11 @@ Untuk penggunaan lanjutan:
 
 ## Perawatan dan uninstall
 
-**Instalasi ZIP/arsip tidak bisa update otomatis** dan `cdx update` akan menolak. Download release baru dari [GitHub Releases](https://github.com/Etherveo/cdx-wrapper/releases), ekstrak ke folder baru, lalu jalankan setup lagi dari sana dengan command yang sama. Gunakan runtime yang sama dan tolak penggantian config agar akun, config, sesi, dan akun aktif dipertahankan. Di Windows, setujui adopsi instalasi agar setup berlanjut.
+**Instalasi dari arsip** diperbarui dengan mengunduh rilis baru, mengekstraknya ke folder baru, lalu menjalankan `.\cdx.cmd setup` dari sana. Gunakan runtime yang sama agar akun, pin, dan sesi tetap tersedia. Setujui adopsi instalasi agar setup berlanjut.
 
-Untuk jalur Git, `cdx update` memerlukan clone sumber yang ada dan bersih. Setelah konfirmasi, update menjalankan `git pull --ff-only` lalu mengganti app saja; config, akun, sesi, dan launcher dipertahankan. Codex asli diperbarui terpisah melalui npm.
+Untuk jalur Git, `cdx update` memerlukan clone sumber yang ada dan bersih. Setelah konfirmasi, update menjalankan `git pull --ff-only` lalu memperbarui app dan memeriksa pengaturan daemon. Akun, pin, sesi, dan launcher tetap tersedia. Codex asli diperbarui terpisah melalui npm.
 
-`cdx uninstall` meminta konfirmasi pelepasan app/bin/User PATH. Data disimpan kecuali kamu menyetujui penghapusan akun/config/sesi dan mengetik persis `HAPUS DATA`. Teks yang berbeda membatalkan seluruh uninstall. Instalasi Codex global dan clone sumber tidak dihapus.
+`cdx uninstall` meminta konfirmasi pelepasan app/bin/User PATH. Data disimpan kecuali kamu menyetujui penghapusan akun/pin/config/sesi dan mengetik persis `HAPUS DATA`. Teks yang berbeda membatalkan seluruh uninstall. Instalasi Codex global dan clone sumber tidak dihapus.
 
 Jika app/bin dikunci proses lain atau antivirus, tutup proses cdx lain lalu ikuti petunjuk untuk menghapus hanya folder app/bin yang disebutkan. Tidak ada penghapusan tertunda di background. Untuk melepas entri User PATH secara manual, gunakan:
 
@@ -111,4 +134,4 @@ $parts = @($userPath -split ';' | Where-Object { $_ -and $_.Trim('"').Replace('/
 
 Buka terminal baru setelah perubahan PATH/uninstall. Detail tambahan ada di [troubleshooting](troubleshooting.md).
 
-CI Windows pada Node 20 dan 24 sudah lulus, tetapi dukungan Windows belum diuji langsung pada perangkat asli.
+CI mencakup Windows dengan Node 20 dan 24. Pengujian langsung di perangkat Windows tetap diperlukan.

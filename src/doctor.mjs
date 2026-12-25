@@ -2,8 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { exists, readState } from './files.mjs';
 import { findBinary, pathContains } from './platform.mjs';
-import { currentAccount, listAccounts } from './accounts.mjs';
+import { currentAccount, listAccounts, readPathAccounts } from './accounts.mjs';
 import { appVersion } from './install.mjs';
+import { EFFORTS } from './model.mjs';
 
 export async function doctor(p, { env = process.env, platform = process.platform, say = console.log } = {}) {
   const checks = [];
@@ -17,7 +18,13 @@ export async function doctor(p, { env = process.env, platform = process.platform
   let active = null;
   try { active = await currentAccount(p); } catch { /* pesan umum tanpa isi file */ }
   const names = await listAccounts(p);
-  add('Akun aktif terdaftar', active && names.includes(active), 'Jalankan cdx login lalu cdx use <nama>.');
+  add('Akun global terdaftar', active && names.includes(active), 'Jalankan cdx daftar lalu cdx use --global <nama>.');
+  try {
+    const pins = await readPathAccounts(p);
+    add('Akun pin path terdaftar', [...pins.values()].every(name => names.includes(name)), 'Periksa path-accounts.json dan daftar akun di cdx list.');
+  } catch (error) {
+    add('Pin path', false, error.message);
+  }
   let secure = true;
   for (const name of names) {
     const stat = await fs.lstat(path.join(p.accounts, name + '.env'));
@@ -28,7 +35,7 @@ export async function doctor(p, { env = process.env, platform = process.platform
   try { state = await readState(p); } catch { /* hasil pemeriksaan */ }
   add(`Versi app ${await appVersion()}`, state?.version === await appVersion(), 'Jalankan cdx setup untuk menyamakan app/state.');
   for (const c of checks) say(`${c.ok ? '[OK]' : '[PERIKSA]'} ${c.label}${c.ok ? '' : ' — ' + c.fix}`);
-  say('Effort yang diteruskan: minimal/low/medium/high/xhigh/max. Dukungan bergantung pada versi Codex dan model Xingchi. Jika ditolak, coba --effort medium atau perbarui Codex; wrapper tidak menurunkannya diam-diam.');
-  if (platform === 'win32') say('ACL Windows diterapkan best-effort saat login; doctor tidak membuktikan ACL efektif.');
+  say(`Effort yang diteruskan: ${EFFORTS.join('/')}. Dukungan bergantung pada versi Codex dan model Xingchi. Jika ditolak, coba --effort medium atau perbarui Codex. Wrapper tidak menurunkan effort secara otomatis.`);
+  if (platform === 'win32') say('ACL Windows diterapkan best-effort saat pendaftaran. Doctor tidak membuktikan ACL efektif.');
   return { ok: checks.every(c => c.ok), checks };
 }

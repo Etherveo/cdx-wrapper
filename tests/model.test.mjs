@@ -34,7 +34,7 @@ test('--model dengan exec/history lanjut, gabung account dan effort', async t =>
   assert.deepEqual(JSON.parse(await fs.readFile(capture)).args, ['-c', 'model_reasoning_effort="high"', 'exec', 'cek']);
   assert.match(await fs.readFile(f.p.config, 'utf8'), /^model = "gpt-6\.3-astra"$/m);
   r = await cli(['--model=sol', 'history', '--last'], env); assert.equal(r.code, 0, r.stderr);
-  assert.deepEqual(JSON.parse(await fs.readFile(capture)).args, ['resume', '--last']);
+  assert.deepEqual(JSON.parse(await fs.readFile(capture)).args, ['--no-daemon', 'resume', '--last']);
   assert.match(await fs.readFile(f.p.config, 'utf8'), /^review_model = "gpt-6\.2-sol"$/m);
 });
 test('command pengelolaan, nilai invalid, dan akun hilang tidak mengubah config', async t => {

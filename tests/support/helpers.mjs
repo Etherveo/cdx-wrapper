@@ -35,9 +35,9 @@ else if (args.includes('wait-signal')) {
   if (initialized) { await initialize(p, { source: repo }); await saveAccount(p, 'alpha', 'fixture-account-a'); await saveAccount(p, 'beta', 'fixture-account-b'); await useAccount(p, 'alpha'); }
   return { dir, p, home, bin, binary, env };
 }
-export function cli(args, env, { entry = path.join(repo, 'src', 'cli.mjs') } = {}) {
+export function cli(args, env, { entry = path.join(repo, 'src', 'cli.mjs'), cwd } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [entry, ...args], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [entry, ...args], { env, cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '', stderr = '';
     child.stdout.on('data', d => stdout += d); child.stderr.on('data', d => stderr += d);
     child.on('error', reject); child.on('close', (code, signal) => resolve({ code, signal, stdout, stderr }));

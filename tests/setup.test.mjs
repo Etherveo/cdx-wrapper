@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fixture, scriptedUI, repo, snapshot } from './support/helpers.mjs';
+import { fixture, scriptedUI, repo, snapshot, cli } from './support/helpers.mjs';
 import { setup, migrateLegacy, detectLegacy, renderConfig } from '../src/setup.mjs';
+import { renderDaemonConfig } from '../src/daemon.mjs';
 import { currentAccount, listAccounts, saveAccount, loadKey, useAccount } from '../src/accounts.mjs';
 import { readState, exists } from '../src/files.mjs';
 
@@ -31,14 +32,55 @@ test('install npm perlu konfirmasi; penolakan tidak menjalankan installer', asyn
     installCodex: async (_file, a) => { args = a; return { code: 0 }; }, inspect: async () => {} });
   assert.deepEqual(args, ['install', '-g', '@openai/codex']);
 });
-test('config existing dipertahankan; penggantian eksplisit menyimpan cadangan', async t => {
-  const f = await fixture(t); await fs.writeFile(f.p.config, '# config milik pengguna\n');
-  await setup(f.p, scriptedUI(), { source: repo, platform: 'linux', env: f.env, discover: () => f.binary, inspect: async () => {} });
-  assert.equal(await fs.readFile(f.p.config, 'utf8'), '# config milik pengguna\n');
-  const ui = scriptedUI({ answers: ['gpt-6.2-sol', 'max'], confirms: [true, false] });
-  await setup(f.p, ui, { source: repo, platform: 'linux', env: f.env, discover: () => f.binary, inspect: async () => {} });
+test('setup menyisipkan satu nilai di [features], backup utuh, penolakan stop diingat', async t => {
+  const f = await fixture(t);
+  const original = '\uFEFF# milik pengguna\r\nmodel = "custom"\r\n[features] # tetap\r\ngoals = true\r\n[other]\r\ndaemon_auto_start = true';
+  await fs.writeFile(f.p.config, original);
+  const capture = path.join(f.dir, 'daemon.json');
+  const env = { ...f.env, CDX_CAPTURE: capture };
+  const options = { source: repo, platform: 'linux', env, inspect: async () => {} };
+  const ui = scriptedUI({ confirms: [false, false] });
+  await setup(f.p, ui, options);
+  assert.ok(ui.questions.some(q => /daemon.*turn aktif di terminal lain.*putus/i.test(q)));
+  const again = scriptedUI();
+  await setup(f.p, again, options);
+  assert.ok(!again.questions.some(q => /daemon/.test(q)));
+  assert.equal(await exists(capture), false);
+  assert.equal(await fs.readFile(f.p.config, 'utf8'), original.replace('goals', 'daemon_auto_start = false\r\ngoals'));
   const backups = (await fs.readdir(f.p.home)).filter(n => n.startsWith('config.toml.backup-'));
-  assert.equal(backups.length, 1); assert.equal(await fs.readFile(path.join(f.p.home, backups[0]), 'utf8'), '# config milik pengguna\n');
+  assert.equal(backups.length, 1); assert.equal(await fs.readFile(path.join(f.p.home, backups[0]), 'utf8'), original);
+  assert.equal((await cli([], env)).code, 0);
+  assert.deepEqual(JSON.parse(await fs.readFile(capture)).args, ['--no-daemon']);
+});
+test('setup manual mencadangkan config tanpa prompt dan menunda tawaran stop', async t => {
+  const f = await fixture(t);
+  const original = '# config milik pengguna';
+  await fs.writeFile(f.p.config, original);
+  const options = { source: repo, platform: 'linux', env: f.env, inspect: async () => {} };
+  const ui = scriptedUI();
+  await setup(f.p, ui, { ...options, manual: true });
+  assert.deepEqual(ui.questions, []);
+  assert.equal(await fs.readFile(f.p.config, 'utf8'), original + '\n[features]\ndaemon_auto_start = false\n');
+  await setup(f.p, ui, options);
+  assert.ok(ui.questions.some(q => /daemon/.test(q)));
+  assert.equal((await fs.readdir(f.p.home)).filter(n => n.startsWith('config.toml.backup-')).length, 1);
+});
+test('daemon TOML menghormati tabel, komentar, string multibaris dan kunci yang ada', () => {
+  const example = 'notes = """\n[features]\ndaemon_auto_start = true\n"""\n[profiles.x.features]\ndaemon_auto_start = true\n';
+  for (const [input, expected] of [
+    [example, example + '[features]\ndaemon_auto_start = false\n'],
+    ['[features]', '[features]\ndaemon_auto_start = false\n'],
+    ['[ "features" ] # tes\n "daemon_auto_start" = true   # komentar', '[ "features" ] # tes\n "daemon_auto_start" = false   # komentar'],
+    ['features.goals = true\n[other]\n', 'features.goals = true\nfeatures.daemon_auto_start = false\n[other]\n'],
+    ['features.custom = [\n  "test",\n]', 'features.custom = [\n  "test",\n]\nfeatures.daemon_auto_start = false\n'],
+    ['[features]\n# daemon_auto_start = true\n', '[features]\ndaemon_auto_start = false\n# daemon_auto_start = true\n']
+  ]) {
+    assert.equal(renderDaemonConfig(input), expected);
+    assert.equal(renderDaemonConfig(expected), expected);
+  }
+  assert.throws(() => renderDaemonConfig('[features]\n[features]'));
+  assert.throws(() => renderDaemonConfig('[features]\ndaemon_auto_start = false\ndaemon_auto_start = true'));
+  assert.throws(() => renderDaemonConfig('description = """\n[features]'));
 });
 for (const platform of ['linux', 'darwin', 'win32']) {
   test(`setup ulang dari arsip baru mempertahankan akun/config/sesi/akun aktif (${platform})`, async t => {
@@ -62,9 +104,9 @@ for (const platform of ['linux', 'darwin', 'win32']) {
     await fs.writeFile(path.join(sources[1], 'src', 'archive-new.mjs'), 'export const archiveFixture = 2;\n');
     const ui = scriptedUI({ confirms: platform === 'win32' ? [true, false, false] : [false, false], secrets: [] });
     await setup(f.p, ui, { ...options, source: sources[1] });
-    assert.ok(ui.questions.some(q => q.includes('Config sudah ada. Ganti')));
+    assert.ok(!ui.questions.some(q => /Config sudah ada. Ganti|daemon/.test(q)));
     assert.equal(ui.questions.some(q => q.includes('Adopsi')), platform === 'win32');
-    assert.ok(!ui.questions.some(q => /API key|Model \[|Effort \[|Pilih nama akun aktif/.test(q)));
+    assert.ok(!ui.questions.some(q => /API key|Model \[|Effort \[|Pilih nama akun global/.test(q)));
     assert.deepEqual(await snapshot(f.p.accounts), before.accounts);
     assert.deepEqual(await snapshot(f.p.home), before.home);
     assert.equal(await fs.readFile(f.p.active, 'utf8'), before.active);
@@ -110,11 +152,11 @@ test('template dan substitusi setup mempertahankan field acuan Xingchi di bagian
   const expected = {
     '': ['model_provider = "OpenAI"', 'model_context_window = 272000', 'model_auto_compact_token_limit = 240000', 'web_search = "live"'],
     sandbox_workspace_write: ['network_access = true'],
-    features: ['api_key_model_discovery = true', 'image_generation = true', 'goals = true'],
+    features: ['daemon_auto_start = false', 'api_key_model_discovery = true', 'image_generation = true', 'goals = true'],
     'model_providers.OpenAI': ['name = "Xingchi"', 'base_url = "https://api.xingchiapi.com/v1"', 'wire_api = "responses"', 'requires_openai_auth = false', 'env_key = "XINGCHI_API_KEY"'],
     'model_providers.OpenAI.http_headers': ['"x-openai-actor-authorization" = "local-image-extension"']
   };
-  for (const [model, effort] of [['gpt-6.2-sol', 'medium'], ['custom/model-v2', 'high']]) {
+  for (const [model, effort] of [['gpt-6.2-sol', 'medium'], ['custom/model-v2', 'high'], ['gpt-6.3-astra', 'ultra']]) {
     const config = renderConfig(template, model, effort);
     const parts = config.split(/^\[([^\]\r\n]+)\]\r?$/m);
     const sections = new Map([['', parts[0]]]);

@@ -17,6 +17,7 @@ test('login injectable, use/list/current, akun atomik dan izin POSIX', async t =
   assert.deepEqual(await listAccounts(p), ['alpha', 'beta', 'new-account']);
   await useAccount(p, 'beta'); assert.equal(await currentAccount(p), 'beta');
   await assert.rejects(useAccount(p, 'missing'));
+  await assert.rejects(useAccount(p, 'BETA'), /belum terdaftar/);
   const data = await fs.readdir(p.accounts); assert.equal(data.filter(f => f.endsWith('.tmp')).length, 0);
   if (process.platform !== 'win32') assert.equal((await fs.stat(path.join(p.accounts, 'new-account.env'))).mode & 0o777, 0o600);
   assert.ok(!JSON.stringify(ui.output).includes('fixture-first-key'));

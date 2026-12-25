@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fixture, snapshot, repo, cli } from './support/helpers.mjs';
+import { fixture, snapshot, repo, cli, scriptedUI } from './support/helpers.mjs';
+import { setPathAccount } from '../src/accounts.mjs';
 import { checkUpdate, update, uninstall } from '../src/update.mjs';
 import { readState, writeState, exists } from '../src/files.mjs';
 import { managePath } from '../src/path-env.mjs';
@@ -35,7 +36,7 @@ test('sumber ada tanpa .git ditolak sebagai ZIP sebelum Git/prompt dan runtime t
   await writeState(f.p, { ...await readState(f.p), sourceRoot: source });
   const before = await snapshot(f.p.root);
   const execute = () => assert.fail('Git tidak boleh dijalankan');
-  const message = 'Instalasi ZIP/arsip tidak bisa update otomatis. Download release baru dari GitHub Releases: https://github.com/Etherveo/cdx-wrapper/releases, ekstrak, lalu jalankan setup lagi dari folder baru. Akun, config, sesi, dan akun aktif dipertahankan jika memakai runtime yang sama dan menolak penggantian config; di Windows setujui adopsi instalasi.';
+  const message = 'Instalasi ZIP/arsip tidak bisa update otomatis. Download release baru dari GitHub Releases: https://github.com/Etherveo/cdx-wrapper/releases, ekstrak, lalu jalankan setup lagi dari folder baru. Gunakan runtime yang sama agar akun, pin, dan sesi tetap tersedia. Di Windows setujui adopsi instalasi.';
   await assert.rejects(checkUpdate(f.p, { git: null, execute }), { message });
   await assert.rejects(update(f.p, { confirmed: true, git: 'fixture-git', execute }), { message });
   const result = await cli(['update'], f.env);
@@ -52,7 +53,30 @@ test('pull gagal tidak mengubah app/data/state', async t => {
   await assert.rejects(update(f.p, { confirmed: true, git: 'fixture-git', execute }), /Pull/);
   assert.deepEqual(await snapshot(f.p.root), before);
 });
-test('update dari Git lokal --ff-only, app saja, data dan launcher utuh; tanpa jaringan', async t => {
+test('update migrasi config dan stop daemon hanya sekali setelah konfirmasi terpisah', async t => {
+  const f = await fixture(t);
+  const original = 'model = "lama"\n[features]\ncustom = false\n\n[profiles.x]\nmodel = "tetap"\n';
+  await fs.writeFile(f.p.config, original);
+  const execute = (_file, args) => ({ status: 0, stdout: args.includes('rev-parse') ? repo + '\n' : '' });
+  const env = { ...f.env, CDX_CAPTURE: path.join(f.dir, 'capture.json') };
+  const ui = scriptedUI({ confirms: [true] });
+  const options = { confirmed: true, git: 'git-fixture', execute, ui, env };
+  await update(f.p, options);
+  assert.equal(ui.questions.length, 1);
+  assert.match(ui.questions[0], /daemon.*turn aktif di terminal lain.*putus/i);
+  const data = JSON.parse(await fs.readFile(env.CDX_CAPTURE));
+  assert.deepEqual(data.args, ['app-server', 'daemon', 'stop']);
+  assert.equal(data.home, f.p.home);
+  await fs.unlink(env.CDX_CAPTURE);
+  await update(f.p, options);
+  assert.equal(ui.questions.length, 1);
+  assert.equal(await exists(env.CDX_CAPTURE), false);
+  const backups = (await fs.readdir(f.p.home)).filter(n => n.startsWith('config.toml.backup-'));
+  assert.equal(backups.length, 1);
+  assert.equal(await fs.readFile(path.join(f.p.home, backups[0]), 'utf8'), original);
+  assert.equal(await fs.readFile(f.p.config, 'utf8'), original.replace('custom', 'daemon_auto_start = false\ncustom'));
+});
+test('update dari Git lokal --ff-only, config terbaru, data dan launcher utuh; tanpa jaringan', async t => {
   const f = await fixture(t); const git = findBinary('git'); assert.ok(git, 'Git diperlukan untuk tes update lokal');
   const origin = path.join(f.dir, 'origin source'), source = path.join(f.dir, 'source clone');
   await fs.mkdir(origin);
@@ -77,6 +101,7 @@ test('update dari Git lokal --ff-only, app saja, data dan launcher utuh; tanpa j
 });
 test('uninstall default melepas marker/app/bin saja, purge perlu konfirmasi kedua', async t => {
   const f = await fixture(t); const profile = path.join(f.home, '.bashrc');
+  await setPathAccount(f.p, 'beta', f.home);
   await fs.writeFile(profile, '# user PATH\n');
   const edit = await managePath(f.p, { platform: 'linux', shell: 'bash', profile });
   await writeState(f.p, { ...await readState(f.p), path: edit });
@@ -84,11 +109,12 @@ test('uninstall default melepas marker/app/bin saja, purge perlu konfirmasi kedu
   await assert.rejects(uninstall(f.p), /konfirmasi/);
   await assert.rejects(uninstall(f.p, { confirmed: true, purge: true }), /terpisah/);
   await uninstall(f.p, { confirmed: true, platform: 'linux' });
+  assert.equal(await exists(f.p.pathAccounts), true);
   assert.equal(await exists(f.p.app), false); assert.equal(await exists(f.p.bin), false);
   assert.deepEqual(await snapshot(f.p.home), before.home); assert.deepEqual(await snapshot(f.p.accounts), before.accounts);
   assert.equal(await fs.readFile(f.p.active, 'utf8'), before.active); assert.equal(await fs.readFile(profile, 'utf8'), '# user PATH\n');
   await uninstall(f.p, { confirmed: true, purge: true, purgeConfirmed: true, platform: 'linux' });
-  for (const file of [f.p.home, f.p.accounts, f.p.active, f.p.state]) assert.equal(await exists(file), false);
+  for (const file of [f.p.home, f.p.accounts, f.p.active, f.p.pathAccounts, f.p.state]) assert.equal(await exists(file), false);
 });
 test('uninstall menolak symlink runtime sebelum perubahan', { skip: process.platform === 'win32' }, async t => {
   const f = await fixture(t); const outside = path.join(f.dir, 'outside'); await fs.mkdir(outside); await fs.writeFile(path.join(outside, 'keep'), 'fixture');

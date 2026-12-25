@@ -12,6 +12,7 @@ web_search = "live"
 network_access = true
 
 [features]
+daemon_auto_start = false
 api_key_model_discovery = true
 image_generation = true
 goals = true
